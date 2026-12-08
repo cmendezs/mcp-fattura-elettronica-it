@@ -54,15 +54,22 @@ def register_signing_tools(mcp: FastMCP) -> None:
 
             assert_not_read_only("SDI_READ_ONLY")
             gate = ConfirmationGate.get_default()
-            if not gate.is_confirmed(confirmation_token):
+            action = "it__sign_fattura_xades"
+            payload = {
+                "xml": xml,
+                "cert_path": cert_path,
+                "cert_password": cert_password,
+            }
+            if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
                 return gate.pending_response(
-                    action="it__sign_fattura_xades",
+                    action=action,
                     summary=(
                         "Apply XAdES-BES signature to a FatturaPA XML document using "
                         "a PKCS#12 certificate. The signed XML will contain a legally "
                         "binding electronic signature."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
 
             xml_bytes = xml.encode("utf-8")
@@ -131,15 +138,22 @@ def register_signing_tools(mcp: FastMCP) -> None:
 
             assert_not_read_only("SDI_READ_ONLY")
             gate = ConfirmationGate.get_default()
-            if not gate.is_confirmed(confirmation_token):
+            action = "it__sign_fattura_cades"
+            payload = {
+                "xml": xml,
+                "cert_path": cert_path,
+                "cert_password": cert_password,
+            }
+            if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
                 return gate.pending_response(
-                    action="it__sign_fattura_cades",
+                    action=action,
                     summary=(
                         "Apply CAdES-BES (CMS/PKCS#7) signature to a FatturaPA XML "
                         "document. The output is a .xml.p7m file containing the signed "
                         "invoice in PKCS#7 format."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
 
             xml_bytes = xml.encode("utf-8")

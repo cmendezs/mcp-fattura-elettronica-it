@@ -58,15 +58,22 @@ def register_sdi_tools(mcp: FastMCP) -> None:
 
             assert_not_read_only("SDI_READ_ONLY")
             gate = ConfirmationGate.get_default()
-            if not gate.is_confirmed(confirmation_token):
+            action = "it__submit_to_sdi"
+            payload = {
+                "environment": SDISettings().environment.value,
+                "signed_file_base64": signed_file_base64,
+                "filename": filename,
+            }
+            if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
                 return gate.pending_response(
-                    action="it__submit_to_sdi",
+                    action=action,
                     summary=(
                         f"Submit signed invoice '{filename}' to SDI via SDICoop. "
                         "This submits the invoice to the Italian tax authority. "
                         "The action is irreversible in production."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
 
             signed_bytes = base64.b64decode(signed_file_base64)
@@ -167,15 +174,24 @@ def register_sdi_tools(mcp: FastMCP) -> None:
             assert_not_read_only("SDI_READ_ONLY")
             gate = ConfirmationGate.get_default()
             action_label = "accept" if esito == "EC01" else "reject"
-            if not gate.is_confirmed(confirmation_token):
+            action = "it__send_esito_committente"
+            payload = {
+                "environment": SDISettings().environment.value,
+                "identificativo_sdi": identificativo_sdi,
+                "esito": esito,
+                "nome_file": nome_file,
+                "esito_xml": esito_xml,
+            }
+            if not gate.is_confirmed(confirmation_token, action=action, payload=payload):
                 return gate.pending_response(
-                    action="it__send_esito_committente",
+                    action=action,
                     summary=(
                         f"Send {action_label} ({esito}) notification to SDI for "
                         f"invoice IdentificativoSDI={identificativo_sdi}. "
                         "This action is irreversible."
                     ),
                     token=confirmation_token,
+                    payload=payload,
                 )
 
             manager = SDILifecycleManager()
