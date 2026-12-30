@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.9.3] - 2026-12-31
+
+### Security
+- `it__archive_invoice`, `it__retrieve_archived_invoice` and `it__verify_archive_integrity` accepted a `document_id` containing `../` or an absolute path, which allowed `.dat` and `.meta.json` files to be written, and archived documents to be read, outside the archive directory (CWE-22, versions 0.5.0 to 0.9.2). The value is now validated and the resolved path must stay inside the archive. Reported by Tongzhao Liu.
+- `it__build_pacchetto_versamento` refuses filenames containing a path, duplicate filenames, and the reserved name `IPdV.xml`, so the ZIP cannot write outside the folder it is extracted to.
+- Archive tool errors no longer include server paths or the content of stored metadata.
+
+### Changed
+- `document_id` accepts 1 to 128 ASCII letters, digits, `.`, `_` and `-`, starting with a letter or digit. Other values return `INVALID_DOCUMENT_ID`. Documents archived earlier under an ID with other characters, such as spaces or `/`, can no longer be retrieved by that ID; their files are untouched.
+- Archiving under an existing `document_id` returns `DOCUMENT_EXISTS`. It previously replaced the archived document.
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.43.0`.
+
+---
+
 ## [0.9.2] - 2026-12-08
 
 ### Security

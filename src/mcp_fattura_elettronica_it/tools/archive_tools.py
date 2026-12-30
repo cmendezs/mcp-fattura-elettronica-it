@@ -10,7 +10,9 @@ import base64
 from typing import Any
 
 from fastmcp import FastMCP
+from mcp_einvoicing_core.exceptions import UnsafePathError
 from mcp_einvoicing_core.logging_utils import get_logger
+from pydantic import ValidationError
 
 from mcp_fattura_elettronica_it.archive.conservazione import (
     ConservazioneProvider,
@@ -29,6 +31,23 @@ def _err(message: str, code: str) -> dict[str, Any]:
     return {"error": message, "error_code": code}
 
 
+def _invalid_id() -> dict[str, Any]:
+    return _err(
+        "document_id must be 1 to 128 ASCII letters, digits, '.', '_' or '-', start with a "
+        "letter or digit, and not contain '..'",
+        "INVALID_DOCUMENT_ID",
+    )
+
+
+def _failure(exc: Exception) -> dict[str, Any]:
+    """Describe an unexpected failure without echoing server paths or stored metadata."""
+    if isinstance(exc, OSError):
+        return _err("The archive storage could not be read or written", "ARCHIVE_ERROR")
+    if isinstance(exc, ValidationError):
+        return _err("The archived metadata is not valid", "ARCHIVE_ERROR")
+    return _err(str(exc), "ARCHIVE_ERROR")
+
+
 def register_archive_tools(mcp: FastMCP) -> None:
     """Register conservazione sostitutiva tools on *mcp*."""
 
@@ -38,7 +57,8 @@ def register_archive_tools(mcp: FastMCP) -> None:
             "Archive a signed invoice for conservazione sostitutiva. Stores the "
             "document with SHA-256 hash, timestamp, and retention metadata per "
             "AgID circolare 65/2014. Returns the archive metadata including "
-            "document_id and retention_until date."
+            "document_id and retention_until date. An optional document_id may contain "
+            "letters, digits, '.', '_' and '-'; an existing document is never overwritten."
         ),
     )
     async def archive_invoice(
@@ -64,9 +84,13 @@ def register_archive_tools(mcp: FastMCP) -> None:
             result = await provider.archive_document(doc_bytes, metadata)
             return _ok(result.model_dump(mode="json"))
 
+        except UnsafePathError:
+            return _invalid_id()
+        except FileExistsError:
+            return _err("A document with this document_id is already archived", "DOCUMENT_EXISTS")
         except Exception as exc:
             logger.exception("it__archive_invoice failed")
-            return _err(str(exc), "ARCHIVE_ERROR")
+            return _failure(exc)
 
     @mcp.tool(
         name="it__retrieve_archived_invoice",
@@ -92,11 +116,13 @@ def register_archive_tools(mcp: FastMCP) -> None:
                 }
             )
 
+        except UnsafePathError:
+            return _invalid_id()
         except FileNotFoundError:
             return _err(f"Document not found: {document_id}", "NOT_FOUND")
         except Exception as exc:
             logger.exception("it__retrieve_archived_invoice failed")
-            return _err(str(exc), "ARCHIVE_ERROR")
+            return _failure(exc)
 
     @mcp.tool(
         name="it__verify_archive_integrity",
@@ -121,9 +147,11 @@ def register_archive_tools(mcp: FastMCP) -> None:
                 }
             )
 
+        except UnsafePathError:
+            return _invalid_id()
         except Exception as exc:
             logger.exception("it__verify_archive_integrity failed")
-            return _err(str(exc), "ARCHIVE_ERROR")
+            return _failure(exc)
 
     @mcp.tool(
         name="it__list_archived_invoices",
@@ -145,7 +173,7 @@ def register_archive_tools(mcp: FastMCP) -> None:
 
         except Exception as exc:
             logger.exception("it__list_archived_invoices failed")
-            return _err(str(exc), "ARCHIVE_ERROR")
+            return _failure(exc)
 
     @mcp.tool(
         name="it__build_pacchetto_versamento",
@@ -196,6 +224,8 @@ def register_archive_tools(mcp: FastMCP) -> None:
 
         except json.JSONDecodeError as exc:
             return _err(f"Invalid JSON: {exc}", "INVALID_PARAM")
+        except ValueError as exc:
+            return _err(str(exc), "INVALID_PARAM")
         except Exception as exc:
             logger.exception("it__build_pacchetto_versamento failed")
             return _err(str(exc), "ARCHIVE_ERROR")

@@ -419,7 +419,7 @@ _No parameters._
 
 ## `it__archive_invoice`
 
-Archive a signed invoice for conservazione sostitutiva. Stores the document with SHA-256 hash, timestamp, and retention metadata per AgID circolare 65/2014. Returns the archive metadata including document_id and retention_until date.
+Archive a signed invoice for conservazione sostitutiva. Stores the document with SHA-256 hash, timestamp, and retention metadata per AgID circolare 65/2014. Returns the archive metadata including document_id and retention_until date. An optional document_id may contain letters, digits, '.', '_' and '-'; an existing document is never overwritten.
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|

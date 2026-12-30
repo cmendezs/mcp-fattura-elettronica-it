@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-07T22:08:09.252610+00:00",
+  "generated_at": "2026-12-31T10:32:05.139697+00:00",
   "pkg_name": "mcp-fattura-elettronica-it",
-  "pkg_version": "0.9.2",
-  "core_version": "1.39.0",
+  "pkg_version": "0.9.3",
+  "core_version": "1.43.0",
   "core_version_compatible": true,
   "exit_code": 1,
   "total_blocking": 0,
-  "total_warnings": 16,
+  "total_warnings": 22,
   "checks": [
     {
       "check_id": "CHECK_1",
@@ -15,7 +15,7 @@
       "skipped": false,
       "skip_reason": "",
       "blocking_count": 0,
-      "warning_count": 16,
+      "warning_count": 22,
       "findings": [
         {
           "check_id": "CHECK_1",
@@ -208,6 +208,13 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.Any",
+          "message": "Core symbol 'Any' is neither imported by mcp-fattura-elettronica-it nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OVERRIDE]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.digital_signature.BaseDocumentSigner",
@@ -226,6 +233,13 @@
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.digital_signature.CAdESSignerConfig",
           "message": "Intentionally overridden by mcp-fattura-elettronica-it."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.PEMSigningMaterial",
+          "message": "Core symbol 'PEMSigningMaterial' is neither imported by mcp-fattura-elettronica-it nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -278,6 +292,13 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.canonicalize_c14n11",
+          "message": "Core symbol 'canonicalize_c14n11' is neither imported by mcp-fattura-elettronica-it nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OVERRIDE]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.digital_signature.dataclass",
@@ -306,10 +327,24 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.load_pem_signing_material",
+          "message": "Core symbol 'load_pem_signing_material' is neither imported by mcp-fattura-elettronica-it nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.digital_signature.safe_fromstring",
           "message": "Imported and used."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.digital_signature.sign_data",
+          "message": "Core symbol 'sign_data' is neither imported by mcp-fattura-elettronica-it nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -502,6 +537,13 @@
         },
         {
           "check_id": "CHECK_1",
+          "tag": "[OK]",
+          "severity": "OK",
+          "symbol": "mcp_einvoicing_core.exceptions.UnsafePathError",
+          "message": "Imported and used."
+        },
+        {
+          "check_id": "CHECK_1",
           "tag": "[OVERRIDE]",
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.exceptions.ValidationError",
@@ -660,6 +702,13 @@
           "severity": "OK",
           "symbol": "mcp_einvoicing_core.http_client.parsedate_to_datetime",
           "message": "Intentionally overridden by mcp-fattura-elettronica-it."
+        },
+        {
+          "check_id": "CHECK_1",
+          "tag": "[MISSING]",
+          "severity": "WARNING",
+          "symbol": "mcp_einvoicing_core.http_client.reject_dot_segments",
+          "message": "Core symbol 'reject_dot_segments' is neither imported by mcp-fattura-elettronica-it nor marked as an intentional override. Add to _INTENTIONAL_OVERRIDES if this is deliberate."
         },
         {
           "check_id": "CHECK_1",
@@ -1392,7 +1441,7 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp-einvoicing-core",
-          "message": "Installed: 1.39.0 | Declared range: >=1.39.0,<2.0.0 | Compatible: True"
+          "message": "Installed: 1.43.0 | Declared range: >=1.43.0,<2.0.0 | Compatible: True"
         }
       ]
     },
@@ -1495,28 +1544,28 @@
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_fattura_elettronica_it.tools.adapters._SCHEMAS_DIR",
-          "message": "mcp_fattura_elettronica_it.tools.adapters._SCHEMAS_DIR resolves to /Users/christophe/Documents/Claude/Projects/mcp-einvoicing/mcp-fattura-elettronica-it/src/mcp_fattura_elettronica_it/schemas, inside the installed package."
+          "message": "mcp_fattura_elettronica_it.tools.adapters._SCHEMAS_DIR resolves to /private/tmp/claude-501/s/666895952498/scratchpad/rel/venv/lib/python3.12/site-packages/mcp_fattura_elettronica_it/schemas, inside the installed package."
         },
         {
           "check_id": "CHECK_7",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_fattura_elettronica_it.tools.global_tools._get_xsd_path('FPR12')",
-          "message": "mcp_fattura_elettronica_it.tools.global_tools._get_xsd_path('FPR12') resolves to /Users/christophe/Documents/Claude/Projects/mcp-einvoicing/mcp-fattura-elettronica-it/src/mcp_fattura_elettronica_it/schemas/FatturaPA_FPR12_v1.2.3.xsd, inside the installed package."
+          "message": "mcp_fattura_elettronica_it.tools.global_tools._get_xsd_path('FPR12') resolves to /private/tmp/claude-501/s/666895952498/scratchpad/rel/venv/lib/python3.12/site-packages/mcp_fattura_elettronica_it/schemas/FatturaPA_FPR12_v1.2.3.xsd, inside the installed package."
         },
         {
           "check_id": "CHECK_7",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_fattura_elettronica_it.tools.global_tools._get_xsd_path('FPA12')",
-          "message": "mcp_fattura_elettronica_it.tools.global_tools._get_xsd_path('FPA12') resolves to /Users/christophe/Documents/Claude/Projects/mcp-einvoicing/mcp-fattura-elettronica-it/src/mcp_fattura_elettronica_it/schemas/FatturaPA_FPA12_v1.2.3.xsd, inside the installed package."
+          "message": "mcp_fattura_elettronica_it.tools.global_tools._get_xsd_path('FPA12') resolves to /private/tmp/claude-501/s/666895952498/scratchpad/rel/venv/lib/python3.12/site-packages/mcp_fattura_elettronica_it/schemas/FatturaPA_FPA12_v1.2.3.xsd, inside the installed package."
         },
         {
           "check_id": "CHECK_7",
           "tag": "[OK]",
           "severity": "OK",
           "symbol": "mcp_fattura_elettronica_it.tools.simplified_tools._get_vfsm10_xsd_path()",
-          "message": "mcp_fattura_elettronica_it.tools.simplified_tools._get_vfsm10_xsd_path() resolves to /Users/christophe/Documents/Claude/Projects/mcp-einvoicing/mcp-fattura-elettronica-it/src/mcp_fattura_elettronica_it/schemas/FatturaSemplificata_VFSM10_v1.0.2.xsd, inside the installed package."
+          "message": "mcp_fattura_elettronica_it.tools.simplified_tools._get_vfsm10_xsd_path() resolves to /private/tmp/claude-501/s/666895952498/scratchpad/rel/venv/lib/python3.12/site-packages/mcp_fattura_elettronica_it/schemas/FatturaSemplificata_VFSM10_v1.0.2.xsd, inside the installed package."
         }
       ]
     },

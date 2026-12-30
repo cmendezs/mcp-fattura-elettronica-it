@@ -207,6 +207,11 @@ Il file viene ricaricato automaticamente al salvataggio. È anche possibile apri
 | `list_archived_invoices` | Elenco fatture archiviate |
 | `build_pacchetto_versamento` | Costruisci PdV ZIP per trasferimento a conservatore accreditato AgID |
 
+Gli strumenti di archiviazione non prevedono un'autenticazione propria. Qualsiasi client in grado
+di chiamare il server può leggere e aggiungere documenti archiviati: non esporre il server via HTTP
+senza un gateway che autentichi le richieste. `document_id` accetta fino a 128 lettere, cifre, `.`,
+`_` e `-`, e un documento archiviato non viene mai sovrascritto.
+
 ### Esempi di utilizzo
 
 **Esempio 1: Generare una fattura B2B completa**

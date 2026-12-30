@@ -17,6 +17,19 @@ from typing import Any
 
 from lxml import etree
 
+_INDEX_FILENAME = "IPdV.xml"
+
+
+def _check_filenames(filenames: list[str]) -> None:
+    """Require plain, unique file names so the ZIP is safe to extract."""
+    seen = {_INDEX_FILENAME.casefold()}
+    for name in filenames:
+        if name in ("", ".", "..") or any(c in "/\\:" or ord(c) < 32 for c in name):
+            raise ValueError(f"Invalid filename: {name!r}. Use a plain file name without a path.")
+        if name.casefold() in seen:
+            raise ValueError(f"Duplicate or reserved filename: {name!r}")
+        seen.add(name.casefold())
+
 
 def build_indice_pdv(
     documents: list[dict[str, Any]],
@@ -66,7 +79,13 @@ def build_pacchetto_di_versamento(
 
     Returns:
         ZIP archive bytes containing all documents and the IPdV index.
+
+    Raises:
+        ValueError: If a filename contains a path, is duplicated, or is the
+            reserved index name.
     """
+    _check_filenames([filename for filename, _ in documents])
+
     doc_entries: list[dict[str, Any]] = []
     for filename, content in documents:
         doc_entries.append(
@@ -84,6 +103,6 @@ def build_pacchetto_di_versamento(
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for filename, content in documents:
             zf.writestr(filename, content)
-        zf.writestr("IPdV.xml", index_xml)
+        zf.writestr(_INDEX_FILENAME, index_xml)
 
     return buf.getvalue()

@@ -51,6 +51,11 @@ mcp-publisher publish
 
 ## Changelog
 
+### v0.9.3 — 2026-12-31
+
+- Security: the archive tools confine `document_id` to the archive directory (CWE-22, reported by Tongzhao Liu), refuse to overwrite an archived document, and refuse unsafe filenames in a Pacchetto di Versamento.
+- Core pin raised to `>=1.43.0`.
+
 ### v0.9.2 — 2026-12-08
 #### Security
 - A confirmation token now only confirms the tool and the arguments it was issued for. Previously any unexpired token was accepted, so a token issued for one sign, submit or delete tool could execute another one, or the same one with different arguments.

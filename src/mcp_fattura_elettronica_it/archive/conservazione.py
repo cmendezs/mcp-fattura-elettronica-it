@@ -21,6 +21,7 @@ from typing import Any
 
 from mcp_einvoicing_core.archive import ArchiveMetadata, BaseArchiveProvider
 from mcp_einvoicing_core.logging_utils import get_logger
+from mcp_einvoicing_core.path_safety import resolve_within, safe_path_segment
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -77,8 +78,27 @@ class ConservazioneProvider(BaseArchiveProvider):
         self._storage_path.mkdir(parents=True, exist_ok=True)
         return self._storage_path
 
-    async def archive_document(self, document: bytes, metadata: dict[str, Any]) -> ArchiveMetadata:
+    def _paths(self, document_id: str) -> tuple[Path, Path]:
+        """Return the document and metadata paths, both inside the archive root.
+
+        Raises:
+            UnsafePathError: If *document_id* is not a plain identifier, or a
+                symlink would lead outside the archive.
+        """
+        safe_id = safe_path_segment(document_id, "document_id")
         storage = self._ensure_storage()
+        return (
+            resolve_within(storage, f"{safe_id}.dat"),
+            resolve_within(storage, f"{safe_id}.meta.json"),
+        )
+
+    async def archive_document(self, document: bytes, metadata: dict[str, Any]) -> ArchiveMetadata:
+        """Archive *document*, refusing to replace an existing entry.
+
+        Raises:
+            UnsafePathError: If the supplied ``document_id`` is not acceptable.
+            FileExistsError: If the ``document_id`` is already archived.
+        """
         doc_hash = hashlib.sha256(document).hexdigest()
         now = datetime.now(UTC)
         retention_until = now + timedelta(days=365 * self._settings.retention_years)
@@ -87,10 +107,7 @@ class ConservazioneProvider(BaseArchiveProvider):
         format_id = metadata.get("format_id", "FatturaPA-1.2.3")
         signer_id = metadata.get("signer_id")
 
-        doc_path = storage / f"{doc_id}.dat"
-        meta_path = storage / f"{doc_id}.meta.json"
-
-        doc_path.write_bytes(document)
+        doc_path, meta_path = self._paths(doc_id)
 
         archive_meta = ArchiveMetadata(
             document_id=doc_id,
@@ -102,7 +119,17 @@ class ConservazioneProvider(BaseArchiveProvider):
             raw=metadata,
         )
 
-        meta_path.write_text(archive_meta.model_dump_json(indent=2), encoding="utf-8")
+        meta_json = archive_meta.model_dump_json(indent=2)
+
+        # Exclusive creation: an archived document is never replaced.
+        with doc_path.open("xb") as doc_file:
+            try:
+                doc_file.write(document)
+                with meta_path.open("x", encoding="utf-8") as meta_file:
+                    meta_file.write(meta_json)
+            except BaseException:
+                doc_path.unlink(missing_ok=True)
+                raise
 
         logger.info(
             "Archived document %s (hash=%s, retention_until=%s)",
@@ -113,9 +140,7 @@ class ConservazioneProvider(BaseArchiveProvider):
         return archive_meta
 
     async def retrieve_document(self, document_id: str) -> tuple[bytes, ArchiveMetadata]:
-        storage = self._ensure_storage()
-        doc_path = storage / f"{document_id}.dat"
-        meta_path = storage / f"{document_id}.meta.json"
+        doc_path, meta_path = self._paths(document_id)
 
         if not doc_path.exists():
             raise FileNotFoundError(f"Archived document not found: {document_id}")

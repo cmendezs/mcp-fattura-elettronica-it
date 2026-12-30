@@ -232,6 +232,11 @@ Per AgID circolare 65/2014 and DM 17/06/2014, electronic invoices must be archiv
 a minimum of 10 years. The local filesystem backend is for development only; production
 requires integration with an AgID-accredited conservazione provider.
 
+The archive tools have no authentication of their own. Any client that can call the server can
+read and add archived documents, so do not expose the server over HTTP without an authenticating
+gateway. `document_id` accepts up to 128 letters, digits, `.`, `_` and `-`, and an archived
+document is never overwritten.
+
 ### Usage examples
 
 **Example 1: Generate a complete B2B invoice**
