@@ -348,6 +348,7 @@ I contributi sono benvenuti — vedere [CONTRIBUTING.md](CONTRIBUTING.md) per le
 | 🇲🇽 Messico | [mcp-cfdi-mx](https://github.com/cmendezs/mcp-cfdi-mx) |
 | 🇵🇱 Polonia | [mcp-ksef-pl](https://github.com/cmendezs/mcp-ksef-pl) |
 | 🇸🇬 Singapore | [mcp-invoicenow-sg](https://github.com/cmendezs/mcp-invoicenow-sg) |
+| 🇸🇰 Slovacchia | [mcp-elektronicka-faktura-sk](https://github.com/cmendezs/mcp-elektronicka-faktura-sk) |
 | 🇪🇸 Spagna | [mcp-facturacion-electronica-es](https://github.com/cmendezs/mcp-facturacion-electronica-es) |
 | 🇦🇪 Emirati Arabi Uniti | [mcp-einvoicing-ae](https://github.com/cmendezs/mcp-einvoicing-ae) |
 
