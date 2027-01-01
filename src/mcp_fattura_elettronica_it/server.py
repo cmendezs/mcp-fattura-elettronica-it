@@ -3,11 +3,11 @@ Entry point for the MCP server mcp-fattura-elettronica-it.
 
 Exposes 43 tools for generating, validating, signing, transmitting, and archiving
 Italian electronic invoices in FatturaPA XML format (SDI / Agenzia delle Entrate
-standard, XSD v1.2.3, Specifiche Tecniche 1.9.1).
+standard, XSD v1.2.4, Specifiche Tecniche 1.10).
 
 NOTE: "Specifiche Tecniche" (Allegato A, the AdE controls/codifiche document) and
 the XSD schema are two separate artefacts with independent version numbers.
-Specifiche Tecniche 1.9.1 (in force 2026-05-15) does NOT change the XSD.
+Specifiche Tecniche 1.10 ships with XSD 1.2.4 (ordinary) and 1.0.3 (simplified).
 
 Usage:
     python server.py                    # stdio mode (Claude Desktop / claude.ai/code)
@@ -43,9 +43,9 @@ logger = get_logger(__name__)
 _server = EInvoicingMCPServer(
     name="mcp-fattura-elettronica-it",
     instructions=(
-        "MCP server for Italian electronic invoicing (FatturaPA XSD v1.2.3, "
-        'Specifiche Tecniche 1.9.1 / SDI). "Specifiche Tecniche" and the XSD are '
-        "separate artefacts with independent version numbers; 1.9.1 does not change "
+        "MCP server for Italian electronic invoicing (FatturaPA XSD v1.2.4, "
+        'Specifiche Tecniche 1.10 / SDI). "Specifiche Tecniche" and the XSD are '
+        "separate artefacts with independent version numbers; 1.10 ships with XSD "
         "the XSD. Generates, validates, and analyses e-invoices for B2B, B2G, and "
         "cross-border transactions compliant with Agenzia delle Entrate specifications.\n\n"
         "**Header tools** — FatturaElettronicaHeader (6 tools):\n"
@@ -54,7 +54,7 @@ _server = EInvoicingMCPServer(
         "optional Gruppo IVA member CodiceFiscale)\n"
         "  • validate_cessionario: Validate buyer block (tax ID or CodiceFiscale; warns on "
         "the structural precondition of scarto code 00327 for Gruppo IVA)\n"
-        "  • get_regime_fiscale_codes: List all RegimeFiscale codes RF01–RF19\n"
+        "  • get_regime_fiscale_codes: List all RegimeFiscale codes RF01–RF21\n"
         "  • generate_progressivo_invio: Generate a unique ProgressivoInvio sequence\n"
         "  • lookup_codice_destinatario: Validate SDI recipient code or PEC address "
         "(300-code max per accredited channel, per Specifiche Tecniche 1.9.1)\n\n"
@@ -71,7 +71,7 @@ _server = EInvoicingMCPServer(
         "  • add_allegato: Attach a base64-encoded file to the invoice\n\n"
         "**Global tools** — generation and validation (7 tools):\n"
         "  • generate_fattura_xml: Assemble a complete FatturaPA XML document\n"
-        "  • validate_fattura_xsd: Validate XML against the official XSD v1.2.3\n"
+        "  • validate_fattura_xsd: Validate XML against the official XSD v1.2.4\n"
         "  • parse_fattura_xml: Parse an existing FatturaPA XML into structured JSON\n"
         "  • export_to_json: Export parsed invoice to clean JSON format\n"
         "  • validate_partita_iva_format: Standalone Partita IVA format + checksum check\n"
@@ -91,7 +91,7 @@ _server = EInvoicingMCPServer(
         "11. validate_fattura_xsd(xml) → XSD conformance check\n\n"
         "**Simplified invoice tools** — FatturaSemplificata VFSM10 (3 tools):\n"
         "  • generate_fattura_semplificata: Assemble TD07/TD08/TD09 simplified invoice XML\n"
-        "  • validate_fattura_semplificata_xsd: Validate against VFSM10 XSD v1.0.2\n"
+        "  • validate_fattura_semplificata_xsd: Validate against VFSM10 XSD v1.0.3\n"
         "  • parse_fattura_semplificata_xml: Parse a simplified invoice XML into structured dict\n\n"
         "**Wire-format tools** — EN 16931 UBL 2.1 and CII (6 tools):\n"
         "  • generate_ubl_invoice: ItalianInvoice → UBL 2.1 Invoice XML (cross-border / Peppol)\n"
@@ -120,9 +120,9 @@ _server = EInvoicingMCPServer(
         "XSD validation, parsing, digital signatures (XAdES-BES / CAdES-BES), SDI transmission "
         "via SDICoop, and conservazione sostitutiva (legally compliant archiving per AgID).\n\n"
         "Out of scope v0.5.x: SFTP channel, AgID-accredited provider API integration.\n"
-        "XSD: FatturaPA v1.2.3 — namespace http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2 "
-        "(unchanged by Specifiche Tecniche 1.9.1). "
-        "Specifiche Tecniche: 1.9.1, in force 2026-05-15 (Allegato A — controls/codifiche)."
+        "XSD: FatturaPA v1.2.4 — namespace http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2 "
+        "(VFSM10 XSD v1.0.3 for simplified invoices). "
+        "Specifiche Tecniche: 1.10 (Allegato A — controls/codifiche)."
     ),
 )
 mcp = _server.mcp

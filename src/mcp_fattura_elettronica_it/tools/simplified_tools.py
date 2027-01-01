@@ -1,8 +1,8 @@
 """
 MCP tools for FatturaSemplificata (VFSM10) generation, XSD validation, and parsing.
 
-Covers simplified invoices TD07/TD08/TD09 per art. 21-bis DPR 633/72 (amounts up to
-EUR 400). Uses the VFSM10 XSD v1.0.2 namespace
+Covers simplified invoices TD07/TD08/TD09 per art. 73 D.Lgs. 10/2026 (amounts up to
+EUR 400). Uses the VFSM10 XSD v1.0.3 namespace
 http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.0.
 
 VFSM10 is NOT an EN 16931 CIUS. It is a separate Agenzia delle Entrate format with a
@@ -37,7 +37,7 @@ def _get_vfsm10_xsd_path() -> Path:
     if env_path:
         path = Path(env_path)
     else:
-        path = Path(__file__).parent.parent / "schemas" / "FatturaSemplificata_VFSM10_v1.0.2.xsd"
+        path = Path(__file__).parent.parent / "schemas" / "FatturaSemplificata_VFSM10_v1.0.3.xsd"
     _XSD_CACHE_FSM["FSM10"] = path
     return path
 
@@ -63,7 +63,7 @@ def register_simplified_tools(mcp: FastMCP) -> None:
                 description=(
                     "Seller data: IdFiscaleIVA (IdPaese + IdCodice), optional CodiceFiscale, "
                     "Denominazione or Nome+Cognome, Sede (Indirizzo, CAP, Comune, Nazione), "
-                    "RegimeFiscale (RF01-RF19)."
+                    "RegimeFiscale (RF01-RF21, no RF03)."
                 )
             ),
         ],
@@ -110,8 +110,10 @@ def register_simplified_tools(mcp: FastMCP) -> None:
         """Assemble a complete FatturaSemplificata VFSM10 XML document.
 
         Use this for simplified invoices (TD07), simplified credit notes (TD08), and
-        simplified debit notes (TD09) per art. 21-bis DPR 633/72. These are valid for
-        transactions up to EUR 400 (tax-inclusive).
+        simplified debit notes (TD09) per art. 73 D.Lgs. 10/2026 (formerly art. 21-bis DPR
+        633/72). These are valid for transactions up to EUR 400 (tax-inclusive). SdI
+        does not apply that limit (code 00460) to regimes RF19 and RF20, or when
+        DatiFatturaRettificata is filled.
 
         The simplified format has a flatter structure than the ordinary FatturaPA: no
         per-line VAT breakdown (DettaglioLinee/DatiRiepilogo), no DatiPagamento in the body.
@@ -357,7 +359,7 @@ def register_simplified_tools(mcp: FastMCP) -> None:
             ),
         ],
     ) -> dict:
-        """Validate a FatturaSemplificata XML string against the VFSM10 XSD v1.0.2.
+        """Validate a FatturaSemplificata XML string against the VFSM10 XSD v1.0.3.
 
         Call this immediately after generate_fattura_semplificata() to confirm XSD
         conformance. Also use to verify third-party simplified invoices.

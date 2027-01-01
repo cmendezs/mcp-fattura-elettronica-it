@@ -19,13 +19,20 @@ from mcp_einvoicing_core.exceptions import DocumentGenerationError
 # Natura codes reference table (N1-N7)
 # ---------------------------------------------------------------------------
 
+# Descriptions and D.Lgs. 10/2026 references come from Specifiche Tecniche 1.10
+# (Allegato A and the XSD 1.2.4 annotations).
+# [NEED: D.Lgs. 10/2026 article for N3.1, N3.2, N3.4, N4, N6.1 and N6.3-N6.8. The
+# 1.10 documents give none, so their legal_ref still cites the earlier text.]
 NATURA_CODES: dict[str, dict] = {
     # Parent codes N2, N3, N6 removed — retired from FatturaPA NaturaType XSD enumeration
     # effective 1 January 2021 (AdE Circular 14/E 2019). Use sub-codes only.
-    "N1": {"description": "Escluse ex art. 15", "legal_ref": "Art. 15 DPR 633/72"},
+    "N1": {
+        "description": "Escluse ex art. 29 del D.Lgs. 10/2026",
+        "legal_ref": "Art. 29 D.Lgs. 10/2026",
+    },
     "N2.1": {
-        "description": "Non soggette ad IVA ai sensi degli artt. da 7 a 7-septies del DPR 633/72",
-        "legal_ref": "Art. 7–7-septies DPR 633/72 (territoriality)",
+        "description": "Non soggette ad IVA ai sensi dell'art. 2, comma 1, art. 15, artt. 17-20, art. 22 D.Lgs. 10/2026",
+        "legal_ref": "Art. 2 c. 1, art. 15, artt. 17-20, art. 22 D.Lgs. 10/2026 (territoriality)",
     },
     "N2.2": {"description": "Non soggette — altri casi", "legal_ref": "Other out-of-scope cases"},
     "N3.1": {
@@ -33,12 +40,12 @@ NATURA_CODES: dict[str, dict] = {
         "legal_ref": "Art. 8 DPR 633/72 (exports)",
     },
     "N3.2": {
-        "description": "Non imponibili — cessioni intracomunitarie",
+        "description": "Non imponibili — cessioni intraunionali",
         "legal_ref": "Art. 41 DL 331/93 (intra-EU)",
     },
     "N3.3": {
         "description": "Non imponibili — cessioni verso San Marino",
-        "legal_ref": "Art. 71 DPR 633/72",
+        "legal_ref": "Art. 50 D.Lgs. 10/2026",
     },
     "N3.4": {
         "description": "Non imponibili — operazioni assimilate alle cessioni all'esportazione",
@@ -46,24 +53,24 @@ NATURA_CODES: dict[str, dict] = {
     },
     "N3.5": {
         "description": "Non imponibili — a seguito di dichiarazioni d'intento",
-        "legal_ref": "Habitual exporter declaration (lettera d'intento)",
+        "legal_ref": "Artt. 45 c. 1 lett. d), 46 and 47 D.Lgs. 10/2026 (habitual exporter declaration)",
     },
     "N3.6": {
         "description": "Non imponibili — altre operazioni che non concorrono alla formazione del plafond",
-        "legal_ref": "Other zero-rated not forming VAT ceiling",
+        "legal_ref": "Artt. 48, 49, 50 and 52 D.Lgs. 10/2026, as applicable",
     },
     "N4": {"description": "Esenti", "legal_ref": "Art. 10 DPR 633/72 (VAT-exempt supplies)"},
     "N5": {
         "description": "Regime del margine / IVA non esposta in fattura",
-        "legal_ref": "Art. 36 DL 41/95 (margin scheme)",
+        "legal_ref": "Artt. 143-148 D.Lgs. 10/2026 (margin scheme)",
     },
     "N6.1": {
         "description": "Inversione contabile — cessione di rottami e altri materiali di recupero",
         "legal_ref": "Art. 74 c. 7-8 DPR 633/72",
     },
     "N6.2": {
-        "description": "Inversione contabile — cessione di oro e argento puro",
-        "legal_ref": "Art. 17 c. 5 DPR 633/72",
+        "description": "Inversione contabile — cessione di oro e argento ai sensi della legge 7/2000 nonché di oreficeria usata ad OPO",
+        "legal_ref": "Art. 64 c. 5 D.Lgs. 10/2026 (silver: see also art. 67 c. 7)",
     },
     "N6.3": {
         "description": "Inversione contabile — subappalto nel settore edile",
@@ -94,8 +101,8 @@ NATURA_CODES: dict[str, dict] = {
         "legal_ref": "Other reverse charge cases",
     },
     "N7": {
-        "description": "IVA assolta in altro stato UE (one stop shop)",
-        "legal_ref": "OSS / IOSS — VAT paid in another EU member state",
+        "description": "IVA assolta in altro Stato UE e regimi OSS/IOSS",
+        "legal_ref": "Art. 23 and artt. 149-151 D.Lgs. 10/2026 (OSS / IOSS)",
     },
 }
 

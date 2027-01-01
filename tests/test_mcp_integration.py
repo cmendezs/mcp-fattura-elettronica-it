@@ -201,7 +201,7 @@ class TestHeaderToolCalls:
         async with Client(mcp) as client:
             result = await client.call_tool("get_regime_fiscale_codes", {})
         data = _parse(result)
-        assert data["total"] == 18  # RF03 does not exist in the official FatturaPA specs
+        assert data["total"] == 20  # RF03 does not exist in the official FatturaPA specs
         codes = {c["code"] for c in data["codes"]}
         assert "RF01" in codes
         assert "RF19" in codes

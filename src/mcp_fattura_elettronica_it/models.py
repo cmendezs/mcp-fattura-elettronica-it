@@ -1,10 +1,10 @@
 """
-Italian invoice model — FatturaPA XSD v1.2.3 / SdI, per AdE Specifiche Tecniche 1.9.1.
+Italian invoice model — FatturaPA XSD v1.2.4 / SdI, per AdE Specifiche Tecniche 1.10.
 
 NOTE on version numbers: "Specifiche Tecniche" (Allegato A, the AdE controls/codifiche
 document) and the XSD schema are two SEPARATE artefacts with independent version
-numbers. Specifiche Tecniche 1.9.1 (in force 2026-05-15) does NOT change the XSD —
-the bundled schema remains v1.2.3. Do not conflate the two numbers.
+numbers. Specifiche Tecniche 1.10 ships with XSD 1.2.4 (ordinary) and 1.0.3
+(simplified). Do not conflate the numbers.
 
 ItalianInvoice subclasses EN16931Invoice (the correct root for any format that is a
 CIUS or extension of EN 16931-1:2017).  FatturaPA is the Italian CIUS of EN 16931,
@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 # ---------------------------------------------------------------------------
 #
 # XSD: DettaglioLineeType/AltriDatiGestionali (AltriDatiGestionaliType),
-# schemas/FatturaPA_FPR12_v1.2.3.xsd lines ~1017, 1026-1031. maxOccurs="unbounded"
+# schemas/FatturaPA_FPR12_v1.2.4.xsd lines ~1017, 1026-1031. maxOccurs="unbounded"
 # per line, so a line item may carry zero or more entries.
 #
 # This block is defined in the XSD but had no Python emission path before this
@@ -142,7 +142,7 @@ class ItalianTax(EN16931Tax):
 
 
 class ItalianInvoice(EN16931Invoice):
-    """FatturaPA invoice (XSD v1.2.3, Specifiche Tecniche 1.9.1) — EN 16931 CIUS for Italy.
+    """FatturaPA invoice (XSD v1.2.4, Specifiche Tecniche 1.10) — EN 16931 CIUS for Italy.
 
     Extends EN16931Invoice with Italian DatiTrasmissione fields and SdI routing data.
     Used by FatturaGenerator when an IT-typed document is required.
@@ -184,7 +184,7 @@ class ItalianInvoice(EN16931Invoice):
     regime_fiscale: str = Field(
         default="RF01",
         description=(
-            "Seller fiscal regime code (RegimeFiscale) RF01–RF19. "
+            "Seller fiscal regime code (RegimeFiscale) RF01–RF21 (no RF03). "
             "RF01 (ordinary) covers most companies. "
             "Use get_regime_fiscale_codes() for the complete list."
         ),

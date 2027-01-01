@@ -51,6 +51,22 @@ mcp-publisher publish
 
 ## Changelog
 
+### v0.10.0 — 2027-01-01
+
+Specifiche tecniche 1.10 of the Agenzia delle Entrate. AdE publishes them as usable from 11 January 2027.
+
+#### Added
+- Fiscal regime `RF21` (flat-rate regime under art. 86 of D.Lgs. 117/2017). Do not use it on invoices sent before 11 January 2027; the package does not check the date.
+
+#### Fixed
+- Fiscal regime `RF20` (cross-border VAT exemption scheme) was refused by `build_cedente_prestatore` and missing from `get_regime_fiscale_codes`, although the bundled schema accepted it.
+
+#### Changed
+- Ordinary invoice XSD 1.2.3 replaced by 1.2.4, simplified invoice XSD 1.0.2 replaced by 1.0.3. Documents that validated against the earlier schemas validate against these. Code that refers to the bundled schema files by name must use the new names.
+- Descriptions of fiscal regimes, document types and Natura codes, and their legal references, now cite D.Lgs. 10/2026 as Specifiche tecniche 1.10 does. Natura codes N3.1, N3.2, N3.4, N4, N6.1 and N6.3 to N6.8 keep their earlier references, because 1.10 gives no new article for them.
+- The default `format_id` of `archive_invoice` is `FatturaPA-1.2.4`.
+- `.env.example` no longer points `FATTURA_XSD_PATH` at a file that does not exist.
+
 ### v0.9.3 — 2026-12-31
 
 - Security: the archive tools confine `document_id` to the archive directory (CWE-22, reported by Tongzhao Liu), refuse to overwrite an archived document, and refuse unsafe filenames in a Pacchetto di Versamento.

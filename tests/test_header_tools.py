@@ -335,7 +335,7 @@ class TestGetRegimeFiscaleCodes:
         result = call("get_regime_fiscale_codes")
         assert result["total"] == len(
             REGIME_FISCALE
-        )  # 18 codes (RF03 does not exist in official specs)
+        )  # 20 codes (RF03 does not exist in official specs)
         codes = {c["code"] for c in result["codes"]}
         assert "RF01" in codes
         assert "RF19" in codes

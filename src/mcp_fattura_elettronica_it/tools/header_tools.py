@@ -1,7 +1,6 @@
 """
-MCP tools for the FatturaElettronicaHeader section of FatturaPA (XSD v1.2.3,
-Specifiche Tecniche 1.9.1 — the two version numbers are independent; 1.9.1 does
-not change the XSD).
+MCP tools for the FatturaElettronicaHeader section of FatturaPA (XSD v1.2.4,
+Specifiche Tecniche 1.10 — the two version numbers are independent).
 
 Covers transmission data, seller/buyer validation, fiscal regime codes,
 Partita IVA validation, ProgressivoInvio generation, and SDI recipient lookup.
@@ -23,28 +22,31 @@ from mcp_fattura_elettronica_it.sdi.notifications import SCARTO_CODE_REFERENCE
 logger = get_logger(__name__)
 
 # ---------------------------------------------------------------------------
-# RegimeFiscale reference table (RF01–RF19)
+# RegimeFiscale reference table (RF01–RF21, there is no RF03)
+# Wording: AdE Allegato A - Specifiche tecniche 1.10, RegimeFiscale field.
 # ---------------------------------------------------------------------------
 
 REGIME_FISCALE: dict[str, str] = {
     "RF01": "Regime ordinario",
-    "RF02": "Regime contribuenti minimi (art. 1, c.96-117, L. 244/2007)",
-    "RF04": "Agricoltura e attività connesse e pesca (artt. 34 e 34-bis, DPR 633/72)",
-    "RF05": "Vendita sali e tabacchi (art. 74, c.1, DPR. 633/72)",
-    "RF06": "Commercio fiammiferi (art. 74, c.1, DPR. 633/72)",
-    "RF07": "Editoria (art. 74, c.1, DPR. 633/72)",
-    "RF08": "Gestione servizi telefonia pubblica (art. 74, c.1, DPR. 633/72)",
-    "RF09": "Rivendita documenti di trasporto pubblico e di sosta (art. 74, c.1, DPR. 633/72)",
-    "RF10": "Intrattenimenti, giochi e altre attività (art. 74, c.6, DPR. 633/72)",
-    "RF11": "Agenzie viaggi e turismo (art. 74-ter, DPR. 633/72)",
-    "RF12": "Agriturismo (art. 5, c.2, L. 413/91)",
-    "RF13": "Vendite a domicilio (art. 25-bis, c.6, DPR. 600/73)",
-    "RF14": "Rivendita beni usati, oggetti d'arte, d'antiquariato o da collezione (art. 36, DL 41/95)",
-    "RF15": "Agenzie di vendite all'asta di oggetti d'arte, antiquariato o da collezione (art. 40-bis, DL 41/95)",
-    "RF16": "IVA per cassa P.A. (art. 6, c.5, DPR. 633/72)",
-    "RF17": "IVA per cassa (art. 32-bis, DL 83/2012)",
+    "RF02": "Contribuenti minimi (art. 1, c.96-117, L. 244/2007)",
+    "RF04": "Produttori agricoli; attività agricole connesse (Artt. 133 e 135 del D.Lgs. 10/2026)",
+    "RF05": "Vendita sali e tabacchi (art. 139, comma 1, lett. a), del D.Lgs. 10/2026)",
+    "RF06": "Commercio fiammiferi",
+    "RF07": "Editoria (Art. 139, comma 1, lett. b), del D.Lgs. 10/2026)",
+    "RF08": "Telefonia/telecomunicazioni (Art. 139, comma 1, lett. c), del D.Lgs. 10/2026)",
+    "RF09": "Rivendita documenti di viaggio e sosta (Art. 139, comma 1, lett. d), del D.Lgs. 10/2026)",
+    "RF10": "Intrattenimenti, giochi e altre attività (Art. 139, comma 6, del D.Lgs. 10/2026)",
+    "RF11": "Agenzie di viaggio e turismo (Art. 141 del D.Lgs. 10/2026)",
+    "RF12": "Agriturismo (art. 5, c.2, L. 413/1991)",
+    "RF13": "Vendite a domicilio (art. 39, c. 6 D.Lgs. 33/2025)",
+    "RF14": "Rivendita beni usati, arte e antiquariato (Artt. 143, 147 del D.Lgs. 10/2026)",
+    "RF15": "Agenzie di vendite all'asta beni usati (Art. 148 del D.Lgs. 10/2026)",
+    "RF16": "IVA per cassa P.A. (Art. 24, comma 5, del D.Lgs. 10/2026)",
+    "RF17": "IVA per cassa (Art. 132 del D.Lgs. 10/2026)",
     "RF18": "Altro",
-    "RF19": "Regime forfettario (art. 1, c.54-89, L. 190/2014)",
+    "RF19": "Regime forfetario (Artt. 232-243, D.Lgs. 117/2026)",
+    "RF20": "Regime transfrontaliero di Franchigia IVA (Direttiva UE 2020/285)",
+    "RF21": "Regime forfetario di cui all'art. 86 del Decreto Legislativo n. 117 del 3 luglio 2017",
 }
 
 # ---------------------------------------------------------------------------
@@ -196,7 +198,7 @@ def register_header_tools(mcp: FastMCP) -> None:
             str,
             Field(
                 description=(
-                    "Fiscal regime code RF01–RF19. Use get_regime_fiscale_codes() for the "
+                    "Fiscal regime code RF01–RF21 (no RF03). Use get_regime_fiscale_codes() for the "
                     "complete list. Most companies use RF01 (ordinary regime)."
                 )
             ),
@@ -233,7 +235,7 @@ def register_header_tools(mcp: FastMCP) -> None:
         applies structurally.
 
         Validates: either denominazione or both nome+cognome must be provided (mutually
-        exclusive); regime_fiscale must be a valid RF01–RF19 code; Italian Partita IVA
+        exclusive); regime_fiscale must be a valid RF01–RF21 code; Italian Partita IVA
         (id_paese='IT') must be exactly 11 digits; codice_fiscale, if provided, must be
         16 alphanumeric characters (individuals) or 11 digits (companies/VAT groups).
 
@@ -462,7 +464,7 @@ def register_header_tools(mcp: FastMCP) -> None:
 
     @mcp.tool()
     def get_regime_fiscale_codes() -> dict:
-        """Return the complete list of RegimeFiscale codes (RF01–RF19) with descriptions.
+        """Return the complete list of RegimeFiscale codes (RF01–RF21, no RF03) with descriptions.
 
         Call this to look up the correct fiscal regime code before calling
         validate_cedente_prestatore(). Every Italian seller must declare a regime:
@@ -470,6 +472,10 @@ def register_header_tools(mcp: FastMCP) -> None:
         sole traders; all other codes cover specialised VAT regimes.
 
         Always succeeds. Returns {'codes': [{'code': str, 'description': str}, ...], 'total': int}.
+
+        RF21 (flat-rate regime under art. 86 D.Lgs. 117/2017) was added by AdE
+        Specifiche Tecniche 1.10, published as usable from 11 January 2027. Do not
+        use it on invoices sent before that date.
         """
         codes = [{"code": code, "description": desc} for code, desc in REGIME_FISCALE.items()]
         return {"codes": codes, "total": len(codes)}

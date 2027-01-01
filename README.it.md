@@ -13,11 +13,11 @@
 
 ## Introduzione
 
-Server MCP Python per la **fatturazione elettronica italiana** in formato **FatturaPA XML** (standard SDI / Agenzia delle Entrate, XSD v1.2.3, Specifiche Tecniche 1.9.1). Permette agli agenti IA (Claude, IDE) di generare, validare e analizzare fatture elettroniche B2B, B2G e transfrontaliere direttamente conformi alle specifiche tecniche del Sistema di Interscambio (SDI). E costruito su [`mcp-einvoicing-core`](https://github.com/cmendezs/mcp-einvoicing-core), la libreria di base condivisa per i server MCP di fatturazione elettronica.
+Server MCP Python per la **fatturazione elettronica italiana** in formato **FatturaPA XML** (standard SDI / Agenzia delle Entrate, XSD v1.2.4, Specifiche Tecniche 1.10). Permette agli agenti IA (Claude, IDE) di generare, validare e analizzare fatture elettroniche B2B, B2G e transfrontaliere direttamente conformi alle specifiche tecniche del Sistema di Interscambio (SDI). E costruito su [`mcp-einvoicing-core`](https://github.com/cmendezs/mcp-einvoicing-core), la libreria di base condivisa per i server MCP di fatturazione elettronica.
 
-> **Nota:** le "Specifiche Tecniche" (Allegato A, il documento AdE su controlli e codifiche) e lo schema XSD sono due artefatti distinti con numerazioni indipendenti. La versione 1.9.1 delle Specifiche Tecniche (in vigore dal 15/05/2026) **non** modifica l'XSD, che resta alla v1.2.3.
+> **Nota:** le "Specifiche Tecniche" (Allegato A, il documento AdE su controlli e codifiche) e lo schema XSD sono due artefatti distinti con numerazioni indipendenti. Questo pacchetto segue le Specifiche Tecniche 1.10 con XSD v1.2.4 (fattura ordinaria) e VFSM10 v1.0.3 (semplificata). L'AdE pubblica la 1.10 come utilizzabile dall'11 gennaio 2027: non inviare `RF21` prima di tale data.
 
-Si tratta di un server **Model Context Protocol (MCP)** che espone **43 strumenti** per l'intero ciclo di vita di un documento FatturaPA XML: costruzione dell'header di trasmissione, validazione cedente/cessionario (incluso il CodiceFiscale per Gruppo IVA), codici tipo documento (TD01-TD28), righe dettaglio con supporto AltriDatiGestionali, calcolo riepilogo IVA, condizioni di pagamento, validazione XSD contro lo schema ufficiale dell'Agenzia delle Entrate (v1.2.3), generazione XML, parsing, esportazione JSON, generazione del nome file SDI, calcolo della ritenuta d'acconto, firma digitale (XAdES-BES e CAdES-BES), trasmissione diretta al SDI via SDICoop SOAP, parsing delle notifiche SDI e conservazione sostitutiva (archiviazione conforme AgID). Licenza **Apache 2.0**.
+Si tratta di un server **Model Context Protocol (MCP)** che espone **43 strumenti** per l'intero ciclo di vita di un documento FatturaPA XML: costruzione dell'header di trasmissione, validazione cedente/cessionario (incluso il CodiceFiscale per Gruppo IVA), codici tipo documento (TD01-TD28), righe dettaglio con supporto AltriDatiGestionali, calcolo riepilogo IVA, condizioni di pagamento, validazione XSD contro lo schema ufficiale dell'Agenzia delle Entrate (v1.2.4), generazione XML, parsing, esportazione JSON, generazione del nome file SDI, calcolo della ritenuta d'acconto, firma digitale (XAdES-BES e CAdES-BES), trasmissione diretta al SDI via SDICoop SOAP, parsing delle notifiche SDI e conservazione sostitutiva (archiviazione conforme AgID). Licenza **Apache 2.0**.
 
 ## Installazione
 
@@ -56,7 +56,7 @@ Le variabili d'ambiente disponibili sono:
 | Variabile | Descrizione | Default |
 |-----------|-------------|---------|
 | `LOG_LEVEL` | Livello di log (`DEBUG`, `INFO`, `WARNING`, `ERROR`) | `INFO` |
-| `FATTURA_XSD_PATH` | Percorso del file XSD FatturaPA | `schemas/FatturaPA_v1.2.3.xsd` |
+| `FATTURA_XSD_PATH` | Percorso del file XSD FatturaPA | `XSD v1.2.4 incluso` |
 | `SDI_ENVIRONMENT` | Ambiente SDI: `test` o `production` | `test` |
 | `SDI_CERT_PATH` | Percorso del certificato PKCS#12 mTLS per SDI | (nessuno) |
 | `SDI_CERT_PASSWORD` | Password del file PKCS#12 | (nessuno) |
@@ -150,7 +150,7 @@ Il file viene ricaricato automaticamente al salvataggio. È anche possibile apri
 | `build_transmission_header` | Build DatiTrasmissione block: ProgressivoInvio, CodiceDestinatario, PECDestinatario |
 | `validate_cedente_prestatore` | Validate seller block: IdFiscaleIVA, optional Gruppo IVA member CodiceFiscale, Anagrafica, Sede, RegimeFiscale codes |
 | `validate_cessionario` | Validate buyer block: IdFiscaleIVA or CodiceFiscale, Sede (warns on the structural precondition of scarto code 00327 for Gruppo IVA) |
-| `get_regime_fiscale_codes` | Return all valid RegimeFiscale codes with descriptions (RF01-RF19) |
+| `get_regime_fiscale_codes` | Return all valid RegimeFiscale codes with descriptions (RF01-RF21) |
 | `validate_partita_iva` | Validate Italian VAT number (Partita IVA) format and checksum (11 digits) |
 | `generate_progressivo_invio` | Generate a unique ProgressivoInvio identifier (max 10 alphanumeric chars) |
 | `lookup_codice_destinatario` | Return info about a CodiceDestinatario (6-char SDI code) or PEC address (300-code max per accredited channel, Specifiche Tecniche 1.9.1) |
@@ -173,7 +173,7 @@ Il file viene ricaricato automaticamente al salvataggio. È anche possibile apri
 | Strumento | Descrizione |
 |-----------|-------------|
 | `generate_fattura_xml` | Generate a complete FatturaPA XML file from structured input data |
-| `validate_fattura_xsd` | Validate a FatturaPA XML string against the official XSD schema v1.2.3 |
+| `validate_fattura_xsd` | Validate a FatturaPA XML string against the official XSD schema v1.2.4 |
 | `parse_fattura_xml` | Parse an existing FatturaPA XML string and return a structured JSON dict |
 | `export_to_json` | Export a parsed FatturaPA structure to clean JSON format |
 | `validate_partita_iva_format` | Validate Partita IVA format and Luhn-like checksum (11-digit Italian VAT) |
@@ -289,8 +289,8 @@ get_natura_codes()
 ```
 mcp-fattura-elettronica-it (questo pacchetto, server MCP standalone)
 ├── ItalyPartyValidator(BasePartyValidator)   ← Partita IVA modulo-10
-├── FatturaGenerator(BaseDocumentGenerator)   ← FatturaPA XML v1.2.3
-├── FatturaValidator(BaseDocumentValidator)   ← lxml XSD v1.2.3
+├── FatturaGenerator(BaseDocumentGenerator)   ← FatturaPA XML v1.2.4
+├── FatturaValidator(BaseDocumentValidator)   ← lxml XSD v1.2.4
 └── FatturaParser(BaseDocumentParser)         ← lxml xpath
 
         ↑ estende
@@ -315,8 +315,8 @@ coinvolto alcun intermediario.
 | Risorsa | Link |
 |---------|------|
 | Specifiche FatturaPA | [fatturapa.gov.it](https://www.fatturapa.gov.it) |
-| XSD ufficiale v1.2.3 | [Schema v1.2.2, Agenzia delle Entrate](https://www.fatturapa.gov.it/it/norme-e-aggiornamenti/documentazione-fatturapa/) |
-| Specifiche Tecniche (Allegato A) 1.9.1, in vigore dal 15/05/2026 | [Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.9.1-%C2%A0-utilizzabili-dal-15-maggio-2026-) — artefatto distinto dall'XSD, che non modifica |
+| XSD ufficiale v1.2.4 / VFSM10 v1.0.3 | [Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027) |
+| Specifiche Tecniche (Allegato A) 1.10, utilizzabili dall'11/01/2027 | [Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/specifiche-tecniche-versione-1.10-utilizzabili-dall-11-gennaio-2027) |
 | Namespace XML | `http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2` |
 | SDI, Sistema di Interscambio | [Agenzia delle Entrate](https://www.agenziaentrate.gov.it/portale/web/guest/aree-tematiche/fatturazione-elettronica) |
 | Ritenuta d'acconto | Art. 25 DPR 600/73, Modello 770 |

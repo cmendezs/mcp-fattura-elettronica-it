@@ -63,7 +63,7 @@ def register_archive_tools(mcp: FastMCP) -> None:
     )
     async def archive_invoice(
         document_base64: str,
-        format_id: str = "FatturaPA-1.2.3",
+        format_id: str = "FatturaPA-1.2.4",
         signer_id: str = "",
         document_id: str = "",
     ) -> dict[str, Any]:

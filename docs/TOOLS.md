@@ -260,8 +260,10 @@ On unexpected error returns {'error': str}.
 Assemble a complete FatturaSemplificata VFSM10 XML document.
 
 Use this for simplified invoices (TD07), simplified credit notes (TD08), and
-simplified debit notes (TD09) per art. 21-bis DPR 633/72. These are valid for
-transactions up to EUR 400 (tax-inclusive).
+simplified debit notes (TD09) per art. 73 D.Lgs. 10/2026 (formerly art. 21-bis DPR
+633/72). These are valid for transactions up to EUR 400 (tax-inclusive). SdI
+does not apply that limit (code 00460) to regimes RF19 and RF20, or when
+DatiFatturaRettificata is filled.
 
 The simplified format has a flatter structure than the ordinary FatturaPA: no
 per-line VAT breakdown (DettaglioLinee/DatiRiepilogo), no DatiPagamento in the body.
@@ -273,7 +275,7 @@ On error returns {'error': '<reason>'}.
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `dati_trasmissione` | object | yes |  | Transmission data: IdTrasmittente (IdPaese + IdCodice), ProgressivoInvio, CodiceDestinatario (7-char, or '0000000' for PEC), and optionally PECDestinatario. FormatoTrasmissione is always FSM10. |
-| `cedente_prestatore` | object | yes |  | Seller data: IdFiscaleIVA (IdPaese + IdCodice), optional CodiceFiscale, Denominazione or Nome+Cognome, Sede (Indirizzo, CAP, Comune, Nazione), RegimeFiscale (RF01-RF19). |
+| `cedente_prestatore` | object | yes |  | Seller data: IdFiscaleIVA (IdPaese + IdCodice), optional CodiceFiscale, Denominazione or Nome+Cognome, Sede (Indirizzo, CAP, Comune, Nazione), RegimeFiscale (RF01-RF21, no RF03). |
 | `cessionario_committente` | object | yes |  | Buyer data: IdentificativiFiscali (IdFiscaleIVA and/or CodiceFiscale), optional AltriDatiIdentificativi (Denominazione or Nome+Cognome, Sede). |
 | `dati_generali` | object | yes |  | General document data: TipoDocumento (TD07/TD08/TD09), Divisa, Data (YYYY-MM-DD), Numero. Optional: BolloVirtuale ('SI'), DatiFatturaRettificata (NumeroFR, DataFR, ElementiRettificati) for TD08/TD09. |
 | `dati_beni_servizi` | array[any] | yes |  | List of goods/services entries. Each entry: Descrizione (max 1000 chars), Importo (decimal, tax-inclusive amount), DatiIVA (Imposta and/or Aliquota), optional Natura code, optional RiferimentoNormativo. |
@@ -281,7 +283,7 @@ On error returns {'error': '<reason>'}.
 
 ## `generate_fattura_xml`
 
-Assemble a complete FatturaPA v1.2.3 XML document from all prepared blocks.
+Assemble a complete FatturaPA v1.2.4 XML document from all prepared blocks.
 
 Use this as step 10 in the invoice generation workflow — the final assembly step.
 All required blocks must come from their respective builder/validator tools;
@@ -362,7 +364,7 @@ On unexpected error returns {'error': str}.
 Return the complete list of valid Natura exemption codes with legal references.
 
 Call this when add_linea_dettaglio() requires a Natura code (i.e. aliquota_iva is 0.0).
-Common codes: N1 (excluded, art. 15), N2.1 (out-of-scope, territoriality),
+Common codes: N1 (excluded, art. 29 D.Lgs. 10/2026), N2.1 (out-of-scope, territoriality),
 N3.1 (exports), N3.2 (intra-EU supplies), N4 (VAT-exempt), N6.x (reverse charge),
 N7 (OSS/IOSS — VAT paid in another EU state).
 Note: parent codes N2, N3, N6 were removed from the FatturaPA XSD enumeration
@@ -374,7 +376,7 @@ _No parameters._
 
 ## `get_regime_fiscale_codes`
 
-Return the complete list of RegimeFiscale codes (RF01–RF19) with descriptions.
+Return the complete list of RegimeFiscale codes (RF01–RF21, no RF03) with descriptions.
 
 Call this to look up the correct fiscal regime code before calling
 validate_cedente_prestatore(). Every Italian seller must declare a regime:
@@ -382,6 +384,10 @@ RF01 (ordinary) covers most companies; RF19 (forfettario) covers flat-rate
 sole traders; all other codes cover specialised VAT regimes.
 
 Always succeeds. Returns {'codes': [{'code': str, 'description': str}, ...], 'total': int}.
+
+RF21 (flat-rate regime under art. 86 D.Lgs. 117/2017) was added by AdE
+Specifiche Tecniche 1.10, published as usable from 11 January 2027. Do not
+use it on invoices sent before that date.
 
 _No parameters._
 
@@ -424,7 +430,7 @@ Archive a signed invoice for conservazione sostitutiva. Stores the document with
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `document_base64` | string | yes |  |  |
-| `format_id` | string | no | `'FatturaPA-1.2.3'` |  |
+| `format_id` | string | no | `'FatturaPA-1.2.4'` |  |
 | `signer_id` | string | no | `''` |  |
 | `document_id` | string | no | `''` |  |
 
@@ -651,7 +657,7 @@ not publish an equivalent seller-side control code, but the same distinction
 applies structurally.
 
 Validates: either denominazione or both nome+cognome must be provided (mutually
-exclusive); regime_fiscale must be a valid RF01–RF19 code; Italian Partita IVA
+exclusive); regime_fiscale must be a valid RF01–RF21 code; Italian Partita IVA
 (id_paese='IT') must be exactly 11 digits; codice_fiscale, if provided, must be
 16 alphanumeric characters (individuals) or 11 digits (companies/VAT groups).
 
@@ -666,7 +672,7 @@ On failure returns {'error': '<reason>'} listing all validation issues joined by
 | `denominazione` | string | null | no | `None` | Company name (Denominazione). Mutually exclusive with nome+cognome. |
 | `nome` | string | null | no | `None` | First name (Nome), for individual sellers. |
 | `cognome` | string | null | no | `None` | Last name (Cognome), for individual sellers. |
-| `regime_fiscale` | string | no | `'RF01'` | Fiscal regime code RF01–RF19. Use get_regime_fiscale_codes() for the complete list. Most companies use RF01 (ordinary regime). |
+| `regime_fiscale` | string | no | `'RF01'` | Fiscal regime code RF01–RF21 (no RF03). Use get_regime_fiscale_codes() for the complete list. Most companies use RF01 (ordinary regime). |
 | `indirizzo` | string | no | `''` | Street address (via, piazza…) of the registered office. |
 | `cap` | string | no | `''` | Italian postal code (5 digits) or foreign equivalent. |
 | `comune` | string | no | `''` | City/municipality of the registered office. |
@@ -735,7 +741,7 @@ On parse error returns {'valid': false, 'errors': ['XML parse error: ...']}.
 
 ## `validate_fattura_semplificata_xsd`
 
-Validate a FatturaSemplificata XML string against the VFSM10 XSD v1.0.2.
+Validate a FatturaSemplificata XML string against the VFSM10 XSD v1.0.3.
 
 Call this immediately after generate_fattura_semplificata() to confirm XSD
 conformance. Also use to verify third-party simplified invoices.
@@ -752,15 +758,15 @@ On setup error returns {'error': '<reason>'}.
 
 ## `validate_fattura_xsd`
 
-Validate a FatturaPA XML string against the official Agenzia delle Entrate XSD v1.2.3.
+Validate a FatturaPA XML string against the official Agenzia delle Entrate XSD v1.2.4.
 
 Use this as step 11 — always call immediately after generate_fattura_xml() before
 storing or transmitting the document. Also use to verify third-party invoices received
 from suppliers.
 
 Automatically selects the correct XSD based on the document's `versione` attribute:
-FPR12 (B2B/B2C) uses `FatturaPA_FPR12_v1.2.3.xsd`; FPA12 (B2G) uses
-`FatturaPA_FPA12_v1.2.3.xsd`. FATTURA_XSD_PATH env var overrides both.
+FPR12 (B2B/B2C) uses `FatturaPA_FPR12_v1.2.4.xsd`; FPA12 (B2G) uses
+`FatturaPA_FPA12_v1.2.4.xsd`. FATTURA_XSD_PATH env var overrides both.
 
 Requires lxml. Validates namespace, element structure, data types, and cardinality.
 

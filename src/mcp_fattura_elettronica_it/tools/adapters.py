@@ -39,7 +39,7 @@ _SCHEMAS_DIR = Path(__file__).parent.parent / "schemas"
 
 
 class FatturaGenerator(BaseDocumentGenerator[ItalianInvoice]):
-    """Generates FatturaPA v1.2.3 XML from an ItalianInvoice (EN 16931 IT CIUS)."""
+    """Generates FatturaPA v1.2.4 XML from an ItalianInvoice (EN 16931 IT CIUS)."""
 
     def get_format_name(self) -> str:
         return "FatturaPA"
@@ -51,7 +51,7 @@ class FatturaGenerator(BaseDocumentGenerator[ItalianInvoice]):
         return _FATTURA_NS
 
     def generate(self, document: ItalianInvoice) -> str:
-        """Convert an ItalianInvoice to a FatturaPA v1.2.3 XML string.
+        """Convert an ItalianInvoice to a FatturaPA v1.2.4 XML string.
 
         Parties must be EN16931Party instances with vat_id set to the full
         country-prefixed identifier (e.g. 'IT01234567890'). Natural persons
@@ -266,16 +266,16 @@ class FatturaGenerator(BaseDocumentGenerator[ItalianInvoice]):
 
 
 class FatturaValidator(BaseDocumentValidator):
-    """Validates FatturaPA XML against the official AdE XSD schemas v1.2.3.
+    """Validates FatturaPA XML against the official AdE XSD schemas v1.2.4.
 
     Selects FPR12 or FPA12 schema based on the document's `versione` attribute.
     """
 
     def get_schema_version(self) -> str:
-        return "FatturaPA v1.2.3"
+        return "FatturaPA v1.2.4"
 
     def get_schema_path(self) -> str | None:
-        path = _SCHEMAS_DIR / "FatturaPA_FPR12_v1.2.3.xsd"
+        path = _SCHEMAS_DIR / "FatturaPA_FPR12_v1.2.4.xsd"
         return str(path) if path.exists() else None
 
     def _get_schema_path_for_format(self, formato: str) -> str | None:
@@ -285,7 +285,7 @@ class FatturaValidator(BaseDocumentValidator):
         they differ only in SdI business rules, not in XSD structure.
         """
         filename = (
-            "FatturaPA_FPA12_v1.2.3.xsd" if formato == "FPA12" else "FatturaPA_FPR12_v1.2.3.xsd"
+            "FatturaPA_FPA12_v1.2.4.xsd" if formato == "FPA12" else "FatturaPA_FPR12_v1.2.4.xsd"
         )
         path = _SCHEMAS_DIR / filename
         return str(path) if path.exists() else None

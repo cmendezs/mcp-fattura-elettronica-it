@@ -104,7 +104,7 @@ class ConservazioneProvider(BaseArchiveProvider):
         retention_until = now + timedelta(days=365 * self._settings.retention_years)
 
         doc_id = metadata.get("document_id") or f"{now.strftime('%Y%m%d%H%M%S')}_{doc_hash[:12]}"
-        format_id = metadata.get("format_id", "FatturaPA-1.2.3")
+        format_id = metadata.get("format_id", "FatturaPA-1.2.4")
         signer_id = metadata.get("signer_id")
 
         doc_path, meta_path = self._paths(doc_id)

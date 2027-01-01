@@ -92,7 +92,7 @@ def build_pacchetto_di_versamento(
             {
                 "filename": filename,
                 "hash": hashlib.sha256(content).hexdigest(),
-                "format_id": metadata.get("format_id", "FatturaPA-1.2.3"),
+                "format_id": metadata.get("format_id", "FatturaPA-1.2.4"),
                 "size_bytes": len(content),
             }
         )

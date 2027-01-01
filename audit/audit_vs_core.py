@@ -48,7 +48,7 @@ _PKG_DIR = Path(__file__).parent.parent
 # CHECK 1 configuration — country-specific constants
 # ---------------------------------------------------------------------------
 
-# FatturaPA v1.2.3 is an Italian CIUS of EN 16931-1:2017 (confirmed by AdE
+# FatturaPA v1.2.4 is an Italian CIUS of EN 16931-1:2017 (confirmed by AdE
 # mapping document and the profile URN urn:cen.eu:en16931:2017#conformant#...).
 # IT-SC-7 scaffolded ItalianInvoice(EN16931Invoice) in models.py; FatturaGenerator
 # still accepts InvoiceDocument during the migration period.
@@ -329,7 +329,7 @@ _REQUIRED_TOOLS: dict[str, str] = {
     "build_transmission_header": "Build DatiTrasmissione block (SDI routing)",
     "validate_cedente_prestatore": "Validate seller block (tax ID, address, regime)",
     "validate_cessionario": "Validate buyer block (tax ID, CodiceFiscale)",
-    "get_regime_fiscale_codes": "List all RegimeFiscale codes RF01-RF19",
+    "get_regime_fiscale_codes": "List all RegimeFiscale codes RF01-RF21",
     "generate_progressivo_invio": "Generate a unique ProgressivoInvio sequence",
     "lookup_codice_destinatario": "Validate SDI recipient code (6/7-char) or PEC address",
     "validate_partita_iva": "Validate Italian Partita IVA (modulo-10 checksum)",
@@ -342,7 +342,7 @@ _REQUIRED_TOOLS: dict[str, str] = {
     "build_dati_pagamento": "Build DatiPagamento (TP01/02/03, MP01-MP23)",
     "add_allegato": "Attach a base64-encoded file to the invoice",
     # Global tools (7)
-    "generate_fattura_xml": "Assemble a complete FatturaPA v1.2.3 XML document",
+    "generate_fattura_xml": "Assemble a complete FatturaPA v1.2.4 XML document",
     "validate_fattura_xsd": "Validate XML against FatturaPA XSD (FPR12 or FPA12)",
     "parse_fattura_xml": "Parse a FatturaPA XML into structured JSON",
     "export_to_json": "Export parsed invoice to clean JSON format",
@@ -546,8 +546,8 @@ def run_check_5() -> CheckResult:
     # 5b: FPR12 and FPA12 XSD schema files
     schemas_dir = _PKG_DIR / "src" / "mcp_fattura_elettronica_it" / "schemas"
     required_schemas = {
-        "FatturaPA_FPR12_v1.2.3.xsd": "FatturaPA B2B/B2C (FPR12) schema — AdE v1.2.3",
-        "FatturaPA_FPA12_v1.2.3.xsd": "FatturaPA B2G/PA (FPA12) schema — AdE v1.2.3",
+        "FatturaPA_FPR12_v1.2.4.xsd": "FatturaPA B2B/B2C (FPR12) schema — AdE v1.2.4",
+        "FatturaPA_FPA12_v1.2.4.xsd": "FatturaPA B2G/PA (FPA12) schema — AdE v1.2.4",
     }
     if schemas_dir.exists():
         for schema_file, description in required_schemas.items():

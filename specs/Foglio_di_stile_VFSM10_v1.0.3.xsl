@@ -507,78 +507,9 @@
 																	<xsl:value-of select="RegimeFiscale" />
 																</span>
 
-																<xsl:variable name="RF">
-																	<xsl:value-of select="RegimeFiscale" />
-																</xsl:variable>
-																<xsl:choose>
-																	<xsl:when test="$RF='RF01'">
-																		(ordinario)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF02'">
-																		(contribuenti minimi)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF03'">
-																		(nuove iniziative produttive)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF04'">
-																		(agricoltura e attività connesse e pesca)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF05'">
-																		(vendita sali e tabacchi)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF06'">
-																		(commercio fiammiferi)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF07'">
-																		(editoria)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF08'">
-																		(gestione servizi telefonia pubblica)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF09'">
-																		(rivendita documenti di trasporto pubblico e di sosta)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF10'">
-																		(intrattenimenti, giochi e altre attività di cui alla tariffa allegata al DPR 640/72)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF11'">
-																		(agenzie viaggi e turismo)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF12'">
-																		(agriturismo)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF13'">
-																		(vendite a domicilio)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF14'">
-																		(rivendita beni usati, oggetti d’arte,
-																		d’antiquariato o da collezione)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF15'">
-																		(agenzie di vendite all’asta di oggetti d’arte,
-																		antiquariato o da collezione)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF16'">
-																		(IVA per cassa P.A.)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF17'">
-																		(IVA per cassa - art. 32-bis, D.L. 83/2012)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF18'">
-																		(altro)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF19'">
-																		(Regime forfettario)
-																	</xsl:when>
-																	<xsl:when test="$RF='RF20'">
-																		(Regime transfrontaliero di Franchigia IVA - Direttiva UE 2020/285)
-																	</xsl:when>
-																	<xsl:when test="$RF=''">
-																	</xsl:when>
-																	<xsl:otherwise>
-																		<span>(!!! codice non previsto !!!)</span>
-																	</xsl:otherwise>
-																</xsl:choose>
+																<xsl:call-template name="DecodificaRegimeFiscale">
+																	<xsl:with-param name="codice" select="RegimeFiscale" />
+																</xsl:call-template>
 															</li>
 													</xsl:if>
 												</ul>
@@ -911,25 +842,9 @@
 																	<xsl:value-of select="DatiGenerali/DatiGeneraliDocumento/TipoDocumento" />
 																</span>
 
-																<xsl:variable name="TD">
-																	<xsl:value-of select="DatiGenerali/DatiGeneraliDocumento/TipoDocumento" />
-																</xsl:variable>
-																<xsl:choose>
-																	<xsl:when test="$TD='TD07'">
-																		(fattura semplificata)
-																	</xsl:when>
-																	<xsl:when test="$TD='TD08'">
-																		(nota di credito semplificata)
-																	</xsl:when>
-																	<xsl:when test="$TD='TD09'">
-																		(nota di debito semplificata)
-																	</xsl:when>
-																	<xsl:when test="$TD=''">
-																	</xsl:when>
-																	<xsl:otherwise>
-																		<span>(!!! codice non previsto !!!)</span>
-																	</xsl:otherwise>
-																</xsl:choose>
+																<xsl:call-template name="DecodificaTipoDocumento">
+																	<xsl:with-param name="codice" select="DatiGenerali/DatiGeneraliDocumento/TipoDocumento" />
+																</xsl:call-template>
 															</li>
 														</xsl:if>
 														<xsl:if test="DatiGenerali/DatiGeneraliDocumento/Divisa">
@@ -1073,55 +988,9 @@
 																			<span>
 																				<xsl:value-of select="Natura" />
 																			</span>
-																			<xsl:variable name="NAT1">
-																				<xsl:value-of select="Natura" />
-																			</xsl:variable>
-																			<xsl:choose>
-																				<xsl:when test="$NAT1='N1'">
-																					(escluse ex art. 15)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N2'">
-																					(non soggette)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N2.1'">
-																					(non soggette ad IVA ai sensi degli artt. da 7 a 7-septies del DPR 633/72)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N2.2'">
-																					(non soggette - altri casi)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3'">
-																					(non imponibili)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3.1'">
-																					(non imponibili - esportazioni)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3.2'">
-																					(non imponibili - cessioni intracomunitarie)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3.3'">
-																					(non imponibili - cessioni verso San Marino)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3.4'">
-																					(non imponibili - operazioni assimilate alle cessioni all'esportazione)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3.5'">
-																					(non imponibili - a seguito di dichiarazioni d'intento)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N3.6'">
-																					(non imponibili - altre operazioni che non concorrono alla formazione del plafond)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N4'">
-																					(esenti)
-																				</xsl:when>
-																				<xsl:when test="$NAT1='N5'">
-																					(regime del margine)
-																				</xsl:when>
-																				<xsl:when test="$NAT1=''">
-																				</xsl:when>
-																				<xsl:otherwise>
-																					<span>(!!! codice non previsto !!!)</span>
-																				</xsl:otherwise>
-																			</xsl:choose>
+																			<xsl:call-template name="DecodificaNatura">
+																				<xsl:with-param name="codice" select="Natura" />
+																			</xsl:call-template>
 																		</li>
 																</xsl:if>
 														</xsl:if>
@@ -1271,5 +1140,154 @@
 				 </div>		
 			</body>
 		</html>
+	</xsl:template>
+
+	<!-- ==================== DECODIFICHE (testi allineati al del D.Lgs. 10/2026) ==================== -->
+
+	<!-- Regime fiscale (RegimeFiscale) -->
+	<xsl:template name="DecodificaRegimeFiscale">
+		<xsl:param name="codice" />
+		<xsl:choose>
+			<xsl:when test="$codice='RF01'">
+				(ordinario)
+			</xsl:when>
+			<xsl:when test="$codice='RF02'">
+				(contribuenti minimi)
+			</xsl:when>
+			<xsl:when test="$codice='RF03'">
+				(nuove iniziative produttive)
+			</xsl:when>
+			<xsl:when test="$codice='RF04'">
+				(produttori agricoli; attività agricole connesse)
+			</xsl:when>
+			<xsl:when test="$codice='RF05'">
+				(vendita tabacchi)
+			</xsl:when>
+			<xsl:when test="$codice='RF06'">
+				(commercio fiammiferi)
+			</xsl:when>
+			<xsl:when test="$codice='RF07'">
+				(editoria)
+			</xsl:when>
+			<xsl:when test="$codice='RF08'">
+				(telefonia/telecomunicazioni)
+			</xsl:when>
+			<xsl:when test="$codice='RF09'">
+				(rivendita documenti di viaggio e sosta)
+			</xsl:when>
+			<xsl:when test="$codice='RF10'">
+				(intrattenimenti, giochi e altre attività)
+			</xsl:when>
+			<xsl:when test="$codice='RF11'">
+				(agenzie di viaggio e turismo)
+			</xsl:when>
+			<xsl:when test="$codice='RF12'">
+				(agriturismo)
+			</xsl:when>
+			<xsl:when test="$codice='RF13'">
+				(vendite a domicilio)
+			</xsl:when>
+			<xsl:when test="$codice='RF14'">
+				(rivendita beni usati, arte e antiquariato)
+			</xsl:when>
+			<xsl:when test="$codice='RF15'">
+				(agenzie di vendite all'asta beni usati)
+			</xsl:when>
+			<xsl:when test="$codice='RF16'">
+				(IVA per cassa P.A.)
+			</xsl:when>
+			<xsl:when test="$codice='RF17'">
+				(IVA per cassa)
+			</xsl:when>
+			<xsl:when test="$codice='RF18'">
+				(altro)
+			</xsl:when>
+			<xsl:when test="$codice='RF19'">
+				(Regime forfetario - Artt. 232-243, D.Lgs. 117/2026)
+			</xsl:when>
+			<xsl:when test="$codice='RF20'">
+				(Regime transfrontaliero di Franchigia IVA)
+			</xsl:when>
+			<xsl:when test="$codice='RF21'">
+				(Regime forfetario di cui all'art. 86 del D.Lgs. 117/2017)
+			</xsl:when>
+			<xsl:when test="$codice=''">
+			</xsl:when>
+			<xsl:otherwise>
+				<span>(!!! codice non previsto !!!)</span>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
+	<!-- Tipo documento (TipoDocumento) -->
+	<xsl:template name="DecodificaTipoDocumento">
+		<xsl:param name="codice" />
+		<xsl:choose>
+			<xsl:when test="$codice='TD07'">
+				(fattura semplificata)
+			</xsl:when>
+			<xsl:when test="$codice='TD08'">
+				(nota di credito semplificata)
+			</xsl:when>
+			<xsl:when test="$codice='TD09'">
+				(nota di debito semplificata)
+			</xsl:when>
+			<xsl:when test="$codice=''">
+			</xsl:when>
+			<xsl:otherwise>
+				<span>(!!! codice non previsto !!!)</span>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
+	<!-- Natura operazione (Natura) -->
+	<xsl:template name="DecodificaNatura">
+		<xsl:param name="codice" />
+		<xsl:choose>
+			<xsl:when test="$codice='N1'">
+				(escluse ex art. 29 del D.Lgs. 10/2026)
+			</xsl:when>
+			<xsl:when test="$codice='N2'">
+				(non soggette)
+			</xsl:when>
+			<xsl:when test="$codice='N2.1'">
+				(non soggette ad IVA ai sensi dell’art. 2, comma1, art.15, artt. 17-20, art.22 D.Lgs. 10/2026)
+			</xsl:when>
+			<xsl:when test="$codice='N2.2'">
+				(non soggette - altri casi)
+			</xsl:when>
+			<xsl:when test="$codice='N3'">
+				(non imponibili)
+			</xsl:when>
+			<xsl:when test="$codice='N3.1'">
+				(non imponibili - esportazioni)
+			</xsl:when>
+			<xsl:when test="$codice='N3.2'">
+				(non imponibili - cessioni intraunionali)
+			</xsl:when>
+			<xsl:when test="$codice='N3.3'">
+				(non imponibili - cessioni verso San Marino)
+			</xsl:when>
+			<xsl:when test="$codice='N3.4'">
+				(non imponibili - operazioni assimilate alle cessioni all'esportazione)
+			</xsl:when>
+			<xsl:when test="$codice='N3.5'">
+				(non imponibili - a seguito di dichiarazioni d'intento)
+			</xsl:when>
+			<xsl:when test="$codice='N3.6'">
+				(non imponibili - altre operazioni che non concorrono alla formazione del plafond)
+			</xsl:when>
+			<xsl:when test="$codice='N4'">
+				(esenti)
+			</xsl:when>
+			<xsl:when test="$codice='N5'">
+				(regime del margine / IVA non esposta in fattura)
+			</xsl:when>
+			<xsl:when test="$codice=''">
+			</xsl:when>
+			<xsl:otherwise>
+				<span>(!!! codice non previsto !!!)</span>
+			</xsl:otherwise>
+		</xsl:choose>
 	</xsl:template>
 </xsl:stylesheet>

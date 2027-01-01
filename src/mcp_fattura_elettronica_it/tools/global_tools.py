@@ -48,9 +48,9 @@ def _get_xsd_path(formato: str = "FPR12") -> Path:
     if env_path:
         path = Path(env_path)
     elif formato == "FPA12":
-        path = Path(__file__).parent.parent / "schemas" / "FatturaPA_FPA12_v1.2.3.xsd"
+        path = Path(__file__).parent.parent / "schemas" / "FatturaPA_FPA12_v1.2.4.xsd"
     else:
-        path = Path(__file__).parent.parent / "schemas" / "FatturaPA_FPR12_v1.2.3.xsd"
+        path = Path(__file__).parent.parent / "schemas" / "FatturaPA_FPR12_v1.2.4.xsd"
     _XSD_CACHE[formato] = path
     return path
 
@@ -193,7 +193,7 @@ def register_global_tools(mcp: FastMCP) -> None:
             ),
         ] = None,
     ) -> dict:
-        """Assemble a complete FatturaPA v1.2.3 XML document from all prepared blocks.
+        """Assemble a complete FatturaPA v1.2.4 XML document from all prepared blocks.
 
         Use this as step 10 in the invoice generation workflow — the final assembly step.
         All required blocks must come from their respective builder/validator tools;
@@ -583,15 +583,15 @@ def register_global_tools(mcp: FastMCP) -> None:
             ),
         ],
     ) -> dict:
-        """Validate a FatturaPA XML string against the official Agenzia delle Entrate XSD v1.2.3.
+        """Validate a FatturaPA XML string against the official Agenzia delle Entrate XSD v1.2.4.
 
         Use this as step 11 — always call immediately after generate_fattura_xml() before
         storing or transmitting the document. Also use to verify third-party invoices received
         from suppliers.
 
         Automatically selects the correct XSD based on the document's `versione` attribute:
-        FPR12 (B2B/B2C) uses `FatturaPA_FPR12_v1.2.3.xsd`; FPA12 (B2G) uses
-        `FatturaPA_FPA12_v1.2.3.xsd`. FATTURA_XSD_PATH env var overrides both.
+        FPR12 (B2B/B2C) uses `FatturaPA_FPR12_v1.2.4.xsd`; FPA12 (B2G) uses
+        `FatturaPA_FPA12_v1.2.4.xsd`. FATTURA_XSD_PATH env var overrides both.
 
         Requires lxml. Validates namespace, element structure, data types, and cardinality.
 

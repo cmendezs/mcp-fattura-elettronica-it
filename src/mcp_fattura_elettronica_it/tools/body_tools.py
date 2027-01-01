@@ -1,7 +1,6 @@
 """
-MCP tools for the FatturaElettronicaBody section of FatturaPA (XSD v1.2.3,
-Specifiche Tecniche 1.9.1 — the two version numbers are independent; 1.9.1 does
-not change the XSD).
+MCP tools for the FatturaElettronicaBody section of FatturaPA (XSD v1.2.4,
+Specifiche Tecniche 1.10 — the two version numbers are independent).
 
 Covers general document data, line items, VAT summary, payment terms,
 Natura exemption codes, AltriDatiGestionali entries, and attachments.
@@ -69,15 +68,15 @@ TIPO_DOCUMENTO: dict[str, dict] = {
         "use_case": "Self-invoice for services purchased abroad",
     },
     "TD18": {
-        "description": "Integrazione acquisto beni intracomunitari",
+        "description": "Integrazione per acquisto di beni intraunionali",
         "use_case": "Self-invoice for intra-EU goods purchase",
     },
     "TD19": {
-        "description": "Integrazione/autofattura acquisto beni ex art.17 c.2 DPR 633/72",
-        "use_case": "Self-invoice for goods under art. 17(2)",
+        "description": "Integrazione/autofattura per acquisto di beni da soggetti non residenti (art. 64, comma 2, e art. 72, comma 5, del D.Lgs. 10/2026)",
+        "use_case": "Self-invoice for goods bought from non-residents",
     },
     "TD20": {
-        "description": "Autofattura per regolarizzazione e integrazione delle fatture",
+        "description": "Autofattura per regolarizzazione e integrazione delle fatture (ex art. 31, c.11, TU Sanzioni tributarie amministrative e penali o art. 97, comma 5, del D.Lgs. 10/2026)",
         "use_case": "Self-invoice for regularisation",
     },
     "TD21": {
@@ -93,15 +92,15 @@ TIPO_DOCUMENTO: dict[str, dict] = {
         "use_case": "Extraction with VAT payment",
     },
     "TD24": {
-        "description": "Fattura differita di cui all'art.21, c.4, lett. a",
+        "description": "Fattura differita di cui all'art. 72, comma 4, lett. a), del D.Lgs. 10/2026",
         "use_case": "Deferred invoice (goods, DDT-based)",
     },
     "TD25": {
-        "description": "Fattura differita di cui all'art.21, c.4, terzo periodo lett. b",
+        "description": "Fattura differita di cui all'art. 72, comma 4, lett. b), del D.Lgs. 10/2026",
         "use_case": "Deferred invoice (services)",
     },
     "TD26": {
-        "description": "Cessione di beni ammortizzabili e per passaggi interni",
+        "description": "Cessione di beni ammortizzabili e passaggi interni (art. 63 del D.Lgs. 10/2026)",
         "use_case": "Transfer of depreciable assets",
     },
     "TD27": {
@@ -109,12 +108,12 @@ TIPO_DOCUMENTO: dict[str, dict] = {
         "use_case": "Invoice for self-consumption or free transfers",
     },
     "TD28": {
-        "description": "Acquisti da San Marino con IVA (art. 16, c. 11, D.Lgs. 175/2014)",
+        "description": "Acquisti da San Marino con IVA (fattura cartacea)",
         "use_case": "Purchases from San Marino with VAT (cross-border since 2022)",
     },
     "TD29": {
-        "description": "Comunicazione per omessa o irregolare fatturazione",
-        "use_case": "Communication for omitted or irregular invoicing by Italian supplier (art. 6, c. 8, D.Lgs. 471/97) — added in FatturaPA XSD v1.2.3",
+        "description": "Comunicazione per omessa o irregolare fatturazione (art. 31, comma 10, del Testo Unico Sanzioni tributarie amministrative e penali)",
+        "use_case": "Communication for omitted or irregular invoicing by Italian supplier — added in FatturaPA XSD v1.2.3",
     },
 }
 
@@ -634,7 +633,7 @@ def register_body_tools(mcp: FastMCP) -> None:
         """Return the complete list of valid Natura exemption codes with legal references.
 
         Call this when add_linea_dettaglio() requires a Natura code (i.e. aliquota_iva is 0.0).
-        Common codes: N1 (excluded, art. 15), N2.1 (out-of-scope, territoriality),
+        Common codes: N1 (excluded, art. 29 D.Lgs. 10/2026), N2.1 (out-of-scope, territoriality),
         N3.1 (exports), N3.2 (intra-EU supplies), N4 (VAT-exempt), N6.x (reverse charge),
         N7 (OSS/IOSS — VAT paid in another EU state).
         Note: parent codes N2, N3, N6 were removed from the FatturaPA XSD enumeration
